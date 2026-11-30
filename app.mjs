@@ -86,6 +86,10 @@ function report(error) {
     status.textContent = message;
     $('#panel-body').prepend(status);
     status.scrollIntoView({block:'nearest'});
+  } else if (edit && $('#outline-error')) {
+    const status = $('#outline-error');
+    status.hidden = false;
+    status.textContent = message;
   } else notify(message,6500);
 }
 function persist() {
@@ -777,7 +781,7 @@ const mutations = {
   'undo-point':() => { if (edit) edit.rings[edit.ring].pop(); renderDraft(); },
   'remove-point':key => { edit.rings[edit.ring].splice(Number(key),1); closePanel(); renderDraft(); },
   'next-ring':() => { edit.ring = (edit.ring + 1) % edit.rings.length; renderDraft(); },
-  'finish-outline':() => {
+  'finish-outline':async () => {
     let polygon;
     try {
       if (edit.rings[edit.ring].length < 3) throw Error('Add at least three points before tapping Finish.');
@@ -786,9 +790,12 @@ const mutations = {
         throw Error('Move your outline so it overlaps the yellow work area.');
       }
     } catch (error) {
-      const message = $('#outline-error');
-      message.hidden = false;
-      message.textContent = error.message;
+      report(error);
+      return;
+    }
+    if (edit.kind === 'completed' && !edit.id) {
+      const count = project().areas.filter(area => area.kind === 'completed').length;
+      await saveOutline('Completed area ' + (count + 1),'completed',polygon);
       return;
     }
     const estimate = polygonArea(polygon);
@@ -801,21 +808,7 @@ const mutations = {
       + actionsHTML(button('Save area','save-outline','primary'),button('Back to map','back-to-outline')));
   },
   'back-to-outline':() => { closePanel(); edit.finished = false; if (edit.walk) requestGPS(); },
-  'save-outline':async () => {
-    const name = readName();
-    const kind = $('#area-kind').value;
-    const polygon = validatePolygon(edit.rings);
-    const item = {id:edit.id ?? id(),name,kind,polygon};
-    const areas = [...project().areas.filter(a => a.id !== item.id),item];
-    const next = areaStats(areas.filter(a => a.kind === 'boundary').map(a => a.polygon),areas.filter(a => a.kind === 'completed').map(a => a.polygon));
-    if (kind === 'completed' && !areaStats(next.combined,[polygon]).done) throw Error('The completed outline must overlap a designated work area.');
-    project().areas = areas;
-    await persist();
-    closePanel();
-    cancelEdit();
-    updateProject();
-    notify('Area saved');
-  },
+  'save-outline':() => saveOutline(readName(),$('#area-kind').value,validatePolygon(edit.rings)),
   'import-areas':() => pickFile('.kml,.geojson,.json',file => importProjectFile(file,true)),
   'import-project':() => { requireNoDraft(); pickFile('.kml,.geojson,.json,.fireline',importProjectFile); },
   'add-marker':() => beginMarker(),
@@ -996,6 +989,33 @@ const mutations = {
     + actionsHTML(button('Close','dismiss')))
 };
 
+async function saveOutline(name,kind,polygon) {
+  const active = project();
+  const previous = active.areas;
+  const item = {id:edit.id ?? id(),name,kind,polygon};
+  const areas = [...previous.filter(area => area.id !== item.id),item];
+  const next = areaStats(areas.filter(area => area.kind === 'boundary').map(area => area.polygon),
+    areas.filter(area => area.kind === 'completed').map(area => area.polygon));
+  if (kind === 'completed' && !areaStats(next.combined,[polygon]).done) {
+    throw Error('The completed outline must overlap a designated work area.');
+  }
+  const alreadyCompleted = kind === 'completed' && !edit.id && next.done - stats.done < 0.1;
+  edit.saving = true;
+  active.areas = areas;
+  try {
+    await persist();
+  } catch {
+    active.areas = previous;
+    edit.saving = false;
+    throw Error('Could not save the area on this device. Your outline is still on the map.');
+  }
+  closePanel();
+  cancelEdit();
+  updateProject();
+  notify(alreadyCompleted ? 'Saved · the overlap was already marked complete'
+    : kind === 'completed' ? 'Completed area saved' : 'Area saved');
+}
+
 async function activate(key) {
   requireNoDraft();
   if (!state.projects.some(p => p.id === key)) return;
@@ -1042,7 +1062,7 @@ const whileEditing = new Set(['zoom-in','zoom-out','north','locate','finish-outl
   'cancel-edit','remove-point','next-ring','dismiss','name-marker','save-marker','cancel-offline-view','use-offline-view','sidebar']);
 document.addEventListener('click',event => {
   const trigger = event.target.closest('[data-action]');
-  if (!trigger || !initialized || trigger.disabled) return;
+  if (!trigger || !initialized || trigger.disabled || edit?.saving) return;
   const action = trigger.dataset.action;
   if ((edit || activeMarkerDraft || offlineSelection) && !whileEditing.has(action)) {
     report(Error('Finish or cancel the current map action first.'));
