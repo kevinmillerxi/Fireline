@@ -1,3 +1,5 @@
+import {newInvite,openCrew,crewRelay,crewIcons} from './crew.mjs';
+import {endpoint,publishableKey} from './crew-config.mjs';
 import {areaStats, boundaryStatus, hectares, acres, polygonArea, validatePolygon, samePoint} from './geometry.mjs';
 import {sampleProject} from './sample.mjs';
 import {icon} from './icons.mjs';
@@ -36,6 +38,7 @@ const shapes = L.layerGroup().addTo(map);
 const labels = L.layerGroup().addTo(map);
 const drafts = L.layerGroup().addTo(map);
 const gpsLayers = L.layerGroup().addTo(map);
+const crewLayers = L.layerGroup().addTo(map);
 const rasters = L.layerGroup().addTo(map);
 const coverageLayer = L.layerGroup().addTo(map);
 const tracking = L.layerGroup().addTo(map);
@@ -67,6 +70,15 @@ let offlineSelection;
 let mapBusy = false;
 let storageFailed = false;
 let initialized = false;
+let crewSession;
+let crewTimer;
+let crewRequest;
+let crewStopping = false;
+let crewPositions = [];
+let sharedName = '';
+let crewIcon = 'circle';
+let crewOnline = true;
+const exchangeCrew = crewRelay(endpoint,publishableKey);
 
 const project = () => state.projects.find(p => p.id === state.active) ?? state.projects[0];
 
@@ -278,7 +290,7 @@ function showProjects() {
 }
 function showAreas() {
   showPanel('Work areas',
-    actionsHTML(button('Draw boundary','draw-area','primary','boundary'),button('Walk perimeter','walk-area'),button('Import file','import-areas'))
+    actionsHTML(button('Create new','draw-area','primary','boundary'),button('Walk perimeter','walk-area'),button('Import file','import-areas'))
     + actionsHTML(button('In-progress area','draw-area','secondary','inprogress'),button('Exclusion / hazard','draw-area','secondary','hazard'))
     + (project().areas.length ? project().areas.map(a => entry(a.name,areaKinds[a.kind] + ' · ' + areaText(polygonArea(a.polygon)),
       actionsHTML(button('Show on map','zoom-area','secondary',a.id),button('Edit','edit-area','secondary',a.id),button('Delete','ask-delete-area','danger',a.id)))).join('')
@@ -435,7 +447,7 @@ function requestGPS() {
 }
 
 function maybeStopGPS() {
-  if (manuallyWatching || walking() || state.draft?.status === 'active') return;
+  if (manuallyWatching || sharedName || walking() || state.draft?.status === 'active') return;
   if (watchId !== null) navigator.geolocation.clearWatch(watchId);
   watchId = null;
   gpsFix = null;
@@ -555,6 +567,7 @@ map.on('moveend',() => { if (!gpsFix) updateGPS(); });
 document.addEventListener('visibilitychange',() => {
   if (!document.hidden) {
     updateGPS();
+    if (crewSession) pulseCrew();
     if (state.draft?.status === 'active') notify('Tracking is foreground-only. Check your latest GPS fix.');
   }
 });
@@ -600,10 +613,115 @@ function showLayers() {
     + button('Manage offline maps','offline'));
 }
 function showMenu() {
-  showPanel('More options',actionsHTML(button('Projects','projects'),button('Map markers','markers'),button('GPS tracks','record'))
+  showPanel('More options',actionsHTML(button('Projects','projects'),button('Map markers','markers'),button('GPS tracks','record'),button('Crew locations','crew'))
     + actionsHTML(button('Offline maps','offline'),button('Boundary alerts','settings'),button('Sharing and backups','sharing'))
     + actionsHTML(button('Field guide','guide'),button('Map data credits','credits'),button(manuallyWatching ? 'Turn GPS off' : 'Turn GPS on',manuallyWatching ? 'gps-off' : 'locate')));
 }
+function showCrew(invite = '') {
+  if (!crewSession) {
+    showPanel('Crew locations',hint('Join to view crew positions. Your phone shares its own location only after you tap Start sharing.')
+      + '<label>Invite link or code<input id="crew-invite" autocomplete="off" spellcheck="false" value="' + escape(invite) + '"></label>'
+      + actionsHTML(button('Join room','join-crew','primary'),button('Create room','create-crew')));
+    return;
+  }
+  showPanel('Crew locations',hint(sharedName ? 'Sharing as ' + sharedName + '. Keep FireLine open for updates.'
+    : 'Viewing only. You can share your location with people who have this room’s invite link.')
+    + (sharedName ? button('Stop sharing','stop-crew','danger')
+      : '<label>Display name<input id="crew-name" maxlength="24" autocomplete="off"></label>'
+        + '<label>Map icon<select id="crew-icon">' + Object.entries(crewIcons).map(([key,symbol]) =>
+          option(key,symbol + ' ' + key[0].toUpperCase() + key.slice(1),crewIcon)).join('') + '</select></label>'
+        + button('Start sharing','share-crew','primary'))
+    + actionsHTML(button('Invite crew','invite-crew'),button('Leave room','leave-crew'))
+    + hint('Use a new room for a new crew or shift. Positions expire when phones stop sending updates.'));
+}
+
+async function enterCrew(code) {
+  if (crewSession) return;
+  if (!navigator.onLine) throw Error('Connect to the internet to join a crew room.');
+  crewSession = await openCrew(code);
+  clearInterval(crewTimer);
+  crewTimer = setInterval(pulseCrew,10000);
+  showCrew();
+  pulseCrew();
+}
+
+function drawCrew() {
+  crewLayers.clearLayers();
+  const status = $('#crew-status');
+  status.hidden = !crewSession;
+  if (!crewSession) return;
+  const now = Date.now();
+  const visible = crewPositions.filter(person => now - person.updated < 75000);
+  status.textContent = navigator.onLine && crewOnline
+    ? (sharedName ? 'Crew · sharing on' : 'Crew · viewing only') + ' · ' + visible.length + ' visible'
+    : 'Crew · relay disconnected';
+  for (const person of visible) {
+    const age = Math.max(0,Math.round((now - person.updated) / 1000));
+    const stale = age >= 30;
+    const text = person.name + (stale ? ' · last seen ' + age + 's ago' : ' · ±' + Math.round(person.accuracy) + ' m');
+    L.marker([person.lat,person.lng],{
+      interactive:false,keyboard:false,
+      icon:L.divIcon({className:stale ? 'crew-symbol crew-symbol-stale' : 'crew-symbol',
+        html:crewIcons[person.icon],iconSize:[24,24],iconAnchor:[12,12]})
+    }).bindTooltip(escape(text),{permanent:true,direction:'right',offset:[13,0],className:'map-label'}).addTo(crewLayers);
+  }
+}
+
+function pulseCrew() {
+  drawCrew();
+  const session = crewSession;
+  if (!session || crewRequest || crewStopping || !navigator.onLine || document.hidden) return;
+  crewRequest = (async () => {
+    let fix = fresh() && !gpsError ? gpsFix : null;
+    if (sharedName && !fix && watchId !== null) {
+      const result = await new Promise(resolve =>
+        navigator.geolocation.getCurrentPosition(resolve,() => resolve(null),
+          {enableHighAccuracy:true,maximumAge:0,timeout:6000}));
+      if (result) fix = {lat:result.coords.latitude,lng:result.coords.longitude,
+        accuracy:result.coords.accuracy,timestamp:result.timestamp};
+    }
+    if (crewSession !== session || document.hidden || crewStopping) return;
+    const position = sharedName && fix && fix.accuracy <= 100 && Date.now() - fix.timestamp < 15000
+      ? {name:sharedName,icon:crewIcon,lat:fix.lat,lng:fix.lng,accuracy:fix.accuracy,fixAge:(Date.now()-fix.timestamp)/1000} : null;
+    const positions = await exchangeCrew(session,{position});
+    if (crewSession !== session) return;
+    crewOnline = true;
+    crewPositions = positions;
+  })().catch(() => { crewOnline = false; }).finally(() => { crewRequest = undefined; drawCrew(); });
+}
+
+async function stopCrew(leave = false) {
+  const session = crewSession;
+  const wasSharing = Boolean(sharedName);
+  if (crewStopping) return;
+  crewStopping = wasSharing;
+  sharedName = '';
+  if (leave) {
+    crewSession = undefined;
+    crewPositions = [];
+    clearInterval(crewTimer);
+  }
+  maybeStopGPS();
+  drawCrew();
+  showCrew();
+  if (wasSharing) {
+    await crewRequest;
+    if (navigator.onLine) {
+      try { await exchangeCrew(session,{remove:true}); }
+      catch { notify('Sharing stopped. Your last position will expire shortly.'); }
+    }
+    crewStopping = false;
+  }
+}
+
+function showCrewInvite() {
+  const url = new URL('./',location.href);
+  url.hash = 'crew=' + crewSession.code;
+  showPanel('Invite crew',hint('Anyone with this link can view this room’s shared locations. Share it only with your crew.')
+    + '<label>Private invite link<input id="crew-link" readonly value="' + escape(url.href) + '"></label>'
+    + actionsHTML(button('Copy invite','copy-crew','primary'),button('Back','crew')));
+}
+
 function showSettings() {
   const names = {visual:'Visual warning',sound:'Sound warning',vibrate:'Vibration (where supported)'};
   showPanel('Boundary alerts',hint('FireLine warns within 20 m or the estimated GPS accuracy radius, whichever is larger. GPS guidance supplements officially established and physically marked cutting boundaries.')
@@ -754,6 +872,29 @@ async function downloadMap() {
 }
 
 const mutations = {
+  crew:() => showCrew(),
+  'create-crew':() => enterCrew(newInvite()),
+  'join-crew':() => enterCrew($('#crew-invite').value),
+  'invite-crew':showCrewInvite,
+  'copy-crew':async () => {
+    const field = $('#crew-link');
+    field.select();
+    await navigator.clipboard.writeText(field.value);
+    showPanel('Invite copied',hint('Paste the private link into a message to your crew.') + button('Back','crew'));
+  },
+  'share-crew':() => {
+    if (crewStopping) throw Error('Wait a moment for the previous sharing session to stop.');
+    const name = $('#crew-name').value.trim();
+    if (!name) throw Error('Enter your display name first.');
+    sharedName = name.slice(0,24);
+    crewIcon = $('#crew-icon').value;
+    requestGPS();
+    closePanel();
+    pulseCrew();
+  },
+  'stop-crew':() => stopCrew(),
+  'leave-crew':() => stopCrew(true),
+
   projects:showProjects, areas:showAreas, layers:showLayers, menu:showMenu, markers:showMarkers,
   record:showTracks, offline:showOffline, sharing:showSharing, settings:showSettings, locate,
   dismiss:closePanel,
@@ -1186,8 +1327,13 @@ async function initialize() {
   applyLayer();
   updateProject();
   initialized = true;
+  if (location.hash.startsWith('#crew=')) {
+    const invite = location.hash.slice(6);
+    history.replaceState(null,'',location.pathname + location.search);
+    showCrew(invite);
+  }
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js?v=8',{updateViaCache:'none'}).catch(() =>
+    navigator.serviceWorker.register('./sw.js?v=9',{updateViaCache:'none'}).catch(() =>
       notify('Offline startup is unavailable here. Use an HTTPS host.',5500));
   }
 }

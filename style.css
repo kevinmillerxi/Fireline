@@ -9,3 +9,5 @@
 .map-work-summary{position:absolute;z-index:500;top:73px;left:20px;max-width:calc(100% - 100px);padding:8px 11px;border-radius:9px;border:1px solid #727a54;background:#171e18f7;box-shadow:0 3px 13px #0005;font-size:13px;line-height:1.35;pointer-events:none}.map-work-summary strong{display:block;color:#fff3a7;overflow-wrap:anywhere}.map-work-summary div{font-weight:650;color:#c6f0cc}.work-outline{filter:drop-shadow(0 0 1.5px #171a10)}@media(max-width:680px){.map-work-summary{top:63px;left:11px}}
 
 .vertex-completed{background:var(--green)}.vertex-inprogress{background:var(--orange)}.vertex-hazard{background:var(--red)}
+
+.crew-symbol{display:grid;place-items:center;color:#d093fc;font-size:23px;line-height:1;text-shadow:0 1px 4px #101813;-webkit-text-stroke:1px white}.crew-symbol-stale{color:#849187}

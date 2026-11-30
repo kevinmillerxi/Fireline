@@ -15,7 +15,7 @@
 | --- | --- |
 | See where you are | Tap **Locate me** and allow precise location. The blue dot is the estimated position, and the circle shows the estimated accuracy. The readout gives coordinates and, with an accurate recent fix, distance to the nearest designated boundary. |
 | Check the boundary | **Inside** and **Outside** refer to the mapped work area. **Side uncertain** means the GPS accuracy circle reaches the boundary. If GPS is stale or accuracy is low, use the physical markings. |
-| Draw a work area | Tap **Work areas → Draw boundary**. Tap each corner in walking order, then **Finish → Save area**. Name it before saving. |
+| Draw a work area | Tap **Work areas → Create new**. Tap each corner in walking order, then **Finish → Save area**. Name it before saving. |
 | Walk a perimeter | Use **Work areas → Walk perimeter → Start walking**. Start at a known corner and follow the physical markings with FireLine in the foreground and the screen unlocked. Tap **Finish** and check the outline before saving. |
 | Import or edit a boundary | **Work areas → Show on map** brings the selected outline into view and shows completion for a designated boundary. **Work areas → Import file** adds polygons from a KML or GeoJSON file to your current project. Tap a colored area on the map and confirm **Edit area**, or use **Work areas → Edit**. Drag a colored point to move it, or tap a point to remove it. Use **Switch area** to edit a different outline. New points are appended to the current ring. |
 | Log completed work | Tap **Mark completed**, outline the work, and tap **Finish**. FireLine saves the area and shows it in green. You can rename it under **Work areas → Edit**. Overlaps count once. Only the portion within the designated work area counts. Tap **Progress** on a phone to see the total, completed, and remaining area. Tap **×** to close the panel. |
@@ -32,6 +32,15 @@ FireLine supplements officially established and physically marked cutting bounda
 - **Share a project.** Open **☰ → Sharing and backups → Share project**. Choose an available device share option. You can also use **Download project** and share the file from Files or Downloads. The recipient opens FireLine and chooses **Projects → Import project**.
 - **Choose the right format.** Use the FireLine project file for crew handoffs. It preserves tracks, GPS sample metadata, markers, and work-area types. Use KML or GeoJSON for GIS work.
 - **Back up all projects.** Choose **Back up all** and keep the file somewhere you can recover it. **Restore backup** replaces the current project list after confirmation. Offline maps are managed separately and must be downloaded or imported again on a new phone.
+
+## See crew locations while online
+
+1. Open **☰ → Crew locations → Create room**, then use **Invite crew → Copy invite**. Send the private link only to your crew. Anyone holding it can join the room and view shared positions.
+2. Other crew members open the link and tap **Join room**. To view the room from the installed app alongside your saved project, copy the invite link and paste it under **☰ → Crew locations**.
+3. To share your own position, enter a display name, choose a map icon, tap **Start sharing**, and allow precise location. Other crew members appear as purple icons. A gray dot shows a last-known position. Positions disappear after about 75 seconds without a fresh update.
+4. Keep FireLine open and connected. Tap **Stop sharing** or **Leave room** when finished. Invite links work without a FireLine account. Create a fresh room to use a new link.
+
+The relay receives encrypted locations. FireLine does not store your crew location as a track. Use **Record GPS** separately if you need to save your own movements.
 
 ## If something goes wrong
 
