@@ -11,3 +11,9 @@
 .vertex-completed{background:var(--green)}.vertex-inprogress{background:var(--orange)}.vertex-hazard{background:var(--red)}
 
 .crew-symbol{display:grid;place-items:center;color:#d093fc;font-size:23px;line-height:1;text-shadow:0 1px 4px #101813;-webkit-text-stroke:1px white}.crew-symbol-stale{color:#849187}
+
+#panel-body .field-guide{font-size:15px;line-height:1.5;color:#e2eae0}
+#panel-body .field-guide h3{margin:1.15rem 0 .45rem;font-size:1.05rem;color:#f4f7ee}
+#panel-body .field-guide p{margin:.55rem 0}
+.field-guide ul,.field-guide ol{padding-left:1.4rem;margin:.5rem 0}
+.field-guide li+li{margin-top:.45rem}

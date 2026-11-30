@@ -1,3 +1,4 @@
+import {fieldGuide} from './field-guide.mjs';
 import {newInvite,openCrew,crewRelay,crewIcons} from './crew.mjs';
 import {endpoint,publishableKey} from './crew-config.mjs';
 import {areaStats, boundaryStatus, hectares, acres, polygonArea, validatePolygon, samePoint} from './geometry.mjs';
@@ -1187,12 +1188,8 @@ const mutations = {
     + hint('The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30.')
     + hint('Street and topographic roads and waterways © OpenStreetMap contributors. Place names and locations from the Canadian Geographical Names Database and BC Geographical Names Office.')
     + '<p><a href="./imagery/osm-lines.geojson" download>Download OpenStreetMap data extract (ODbL)</a></p>'),
-  guide:() => showPanel('Field guide',
-    hint('FireLine supplements officially established and physically marked cutting boundaries. Consumer GPS and map areas are estimates.')
-    + '<h3>Before heading out</h3>' + hint('Open your project, save the map layers you need for your work area, and verify them in airplane mode. Back up your projects regularly.')
-    + '<h3>In the field</h3>' + hint('Use Locate me to check GPS accuracy and distance to the boundary. Walk perimeter or tap to draw work areas. Keep the screen unlocked while recording.')
-    + '<h3>Install FireLine</h3>' + hint('On iPhone, use Safari’s Share menu and Add to Home Screen. On Android, use Chrome’s menu and Install app or Add to Home screen.')
-    + actionsHTML(button('Close','dismiss')))
+  guide:() => showPanel('Field guide','<article class="field-guide">' + fieldGuide + '</article>'
+    + actionsHTML(button('Close guide','dismiss')))
 };
 
 function editSavedArea(key) {
@@ -1336,7 +1333,7 @@ async function initialize() {
     showCrew(invite);
   }
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js?v=10',{updateViaCache:'none'}).catch(() =>
+    navigator.serviceWorker.register('./sw.js?v=11',{updateViaCache:'none'}).catch(() =>
       notify('Offline startup is unavailable here. Use an HTTPS host.',5500));
   }
 }

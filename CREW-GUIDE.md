@@ -1,52 +1,84 @@
 # FireLine crew guide
 
-[Open FireLine](https://kevinmillerxi.github.io/Fireline/) on your phone. No account is needed. Each phone saves its own projects and offline maps. Share a project file to give another crew member a copy.
+FireLine helps crews map work areas, check their position, and record progress. Each device keeps its own projects and downloaded maps. The Bootleg Mountain sample is fictional and is there for practice.
 
-## Before leaving service
+## Install and prepare
 
-1. **Install FireLine.** On iPhone, open the link in Safari and tap **Share → Add to Home Screen**. If **Open as Web App** appears, leave it on. On Android, open the link in Chrome and choose **⋮ → Install app** or **Add to Home screen**. Do the rest of setup from the home-screen icon.
-2. **Open your work project.** Tap **☰ → Projects**, then **New project** or **Import project**. The Bootleg Mountain sample is fictional. Use it to practise, and select your real project before recording work.
-3. **Save your map.** Tap the **Online** button or go to **☰ → Offline maps → Select map area**. Pan and zoom until your cut block and access routes are in view. Tap **Use map view**, choose Satellite, Topographic, or Street, select the detail, and tap **Save offline map**. Repeat for each layer you want offline. **Save full region** downloads the complete bundled Kimberley extent for one layer.
-4. **Check it offline.** Confirm **Offline startup ready** in the Offline maps panel. Turn on airplane mode, close FireLine, and reopen it from the home-screen icon. Check that your saved layer and project open and that your work area is covered. Dashed outlines show saved map extents. **Offline map at map center** describes the center of the view, so pan along your intended route to check coverage.
+- **iPhone.** Open FireLine in Safari. Tap **Share → Add to Home Screen**. If you see **Open as Web App**, leave it on.
+- **Android.** Open FireLine in Chrome. Tap **⋮ → Install app** or **Add to Home screen**.
+- **Choose a project.** Launch from the Home Screen icon. Open **☰ → Projects** to create, open, or import a project. **Load sample** creates a fresh Bootleg Mountain sample.
+- **Get ready for offline use.** Open **☰ → Offline maps** and wait for **Offline startup ready**. Save the map layers you need, turn on airplane mode, and restart FireLine from its icon. Check your project, maps, and **☰ → Field guide** before heading out.
 
-## In the field
+Use the same Home Screen app for setup and fieldwork. On some phones, a Safari tab and the installed app have separate local storage.
 
-| Task | How to do it |
-| --- | --- |
-| See where you are | Tap **Locate me** and allow precise location. The blue dot is the estimated position, and the circle shows the estimated accuracy. The readout gives coordinates and, with an accurate recent fix, distance to the nearest designated boundary. |
-| Check the boundary | **Inside** and **Outside** refer to the mapped work area. **Side uncertain** means the GPS accuracy circle reaches the boundary. If GPS is stale or accuracy is low, use the physical markings. |
-| Draw a work area | Tap **Work areas → Create new → Plot on map**. Tap each corner in walking order, then **Finish → Save area**. Name it before saving. |
-| Walk a perimeter | Use **Work areas → Create new → Walk perimeter → Start walking**. Start at a known corner and follow the physical markings with FireLine in the foreground and the screen unlocked. Tap **Finish** and check the outline before saving. |
-| Import or edit a boundary | **Work areas → Show on map** brings the selected outline into view and shows completion for a designated boundary. **Work areas → Import file** adds polygons from a KML or GeoJSON file to your current project. Tap a colored area on the map and confirm **Edit area**, or use **Work areas → Edit**. Drag a colored point to move it, or tap a point to remove it. Use **Switch area** to edit a different outline. New points are appended to the current ring. |
-| Log completed work | Tap **Mark completed**, outline the work, and tap **Finish**. FireLine saves the area and shows it in green. You can rename it under **Work areas → Edit**. Overlaps count once. Only the portion within the designated work area counts. Tap **Progress** on a phone to see the total, completed, and remaining area. Tap **×** to close the panel. |
-| Mark a hazard or in-progress block | Use **Work areas → Exclusion / hazard** or **In-progress area**. These overlays do not change the designated area total. |
-| Drop a marker | Tap **☰ → Map markers → Place marker**, tap the map, and choose **Continue**. Name the marker and select its type. Reopen it to edit its label or move it. |
-| Record a GPS track | Tap **Record GPS → Start recording**. Reopen **Record GPS** to pause, resume, stop, save, or hide a track. Keep the screen unlocked, since locking the phone or switching apps may interrupt recording. |
+## Read and navigate the map
 
-The yellow outline is the designated work area. Green is completed work, orange is in progress, red marks an exclusion or hazard, and blue is GPS. **☰ → Boundary alerts** controls visual, sound, and vibration alerts where supported. **☰ → Turn GPS off** stops manual GPS use when it is no longer needed.
+- **Yellow** outlines the designated work area. **Green** shows completed work. **Orange** marks work in progress. **Red** marks a hazard or exclusion. **Blue** is your GPS position. **Purple** symbols are crew members sharing live locations.
+- **Work areas → Show on map** centers the outline you choose. For a designated boundary, the card on the map shows the percent complete and the completed and total area.
+- On a phone, tap **Progress** to see total, completed, and remaining area. Tap **Show acres** to switch units and **×** to close the panel. On a larger screen, these controls are in the project sidebar.
+- Pinch to zoom or use **+** and **−**. Drag the map to pan. The compass shows north and the scale bar shows distance. Switch between **Satellite**, **Topographic**, and **Street** using the layer button or **Map layers**.
 
-FireLine supplements officially established and physically marked cutting boundaries. Use the ground markings to make cutting decisions. GPS distances and calculated areas are estimates.
+## Create, import, and edit areas
 
-## Share your work and make backups
+**Plot a boundary.** Tap **Work areas → Create new → Plot on map**. Tap at least three points in order around the shape. **Finish** joins the last point to the first. Give the area a name and tap **Save area**.
 
-- **Share a project.** Open **☰ → Sharing and backups → Share project**. Choose an available device share option. You can also use **Download project** and share the file from Files or Downloads. The recipient opens FireLine and chooses **Projects → Import project**.
-- **Choose the right format.** Use the FireLine project file for crew handoffs. It preserves tracks, GPS sample metadata, markers, and work-area types. Use KML or GeoJSON for GIS work.
-- **Back up all projects.** Choose **Back up all** and keep the file somewhere you can recover it. **Restore backup** replaces the current project list after confirmation. Offline maps are managed separately and must be downloaded or imported again on a new phone.
+**Walk a perimeter.** Tap **Work areas → Create new → Walk perimeter → Start walking**. Start at a known corner and follow the marked perimeter. Keep FireLine open and your phone unlocked. FireLine records recent fixes with reported accuracy of 25 m or better. Tap **Finish**, review the outline, then save it.
+
+**Import an outline.** **Work areas → Import file** adds polygons from a KML or GeoJSON file to the current project. To open a project file as a separate project, use **☰ → Projects → Import project**.
+
+**Edit a saved outline.** Tap a colored area on the map and confirm **Edit area**. If areas overlap, choose the outline you want. Tap the yellow boundary label to select the perimeter directly. You can also use **Work areas → Edit** next to the area name.
+
+- The dots match the color of the outline you are editing. Drag a dot to move it. Tap a dot and choose **Remove point** to delete that corner. New points go at the end of the current ring. Use **Next ring** if an imported polygon has holes.
+- Tap **Switch area** to edit a different outline. If you moved or removed a point, FireLine asks before discarding the draft.
+- Tap **Finish**, review the area, and tap **Save area**. Change the name or **Type** in the save panel. For example, change an orange area to **Completed** to turn it green and count it toward progress.
+- To remove a saved outline entirely, open **Work areas**, tap **Delete** beside it, and confirm.
+
+## Record progress, hazards, and markers
+
+- **Mark completed** starts a green outline. Tap its corners and press **Finish** to save it directly. FireLine gives it a name, which you can change later using **Edit**. The outline must overlap the yellow work area. Only the portion inside the work area counts, and overlapping green areas count once.
+- To add an orange or red outline, use **Work areas → In-progress area** or **Exclusion / hazard**. These overlays do not change the designated total.
+- To place a marker, open **☰ → Map markers → Place marker**. Tap the map, tap **Continue**, and give the marker a label and type. Open it from the map or the marker list to edit, move, or delete it.
+
+## Use GPS and record tracks
+
+FireLine supplements officially established and physically marked cutting boundaries. Use the ground markings for cutting decisions. GPS distances and area measurements are estimates.
+
+- **Locate me** turns on GPS and centers the map on your position. The blue circle is the reported accuracy radius. The coordinates are labeled **GPS** when a fix is available and **map center** when they refer to the map view.
+- **Inside** and **Outside** describe your position relative to the mapped yellow boundary. **Side uncertain** means the accuracy circle reaches it. Low accuracy and stale fixes suspend boundary warnings. Keep FireLine open and allow precise location.
+- **☰ → Boundary alerts** controls visual, sound, and vibration alerts where supported. The approach warning uses 20 m or the reported accuracy radius, whichever is larger. **☰ → Turn GPS off** stops manual GPS use when it is no longer needed.
+- **Record GPS → Start recording** begins a track. Reopen **Record GPS** to pause, resume, stop, and save it. Use **Show**, **Hide**, or **Delete** beside saved tracks. Keep the screen unlocked. Locking the phone or switching apps may interrupt the track. An unfinished track reopens paused after an app restart.
+
+## Save and manage offline maps
+
+1. Open **☰ → Offline maps → Select map area**. Pan and zoom to frame the work area and access routes, then tap **Use map view**.
+2. Choose a layer and detail and tap **Save offline map**. Repeat for each layer you need. Alternatively, **Save full region** saves the full bundled Kimberley extent for one layer.
+3. Switch to the saved layer and check it in airplane mode. Dashed outlines show saved extents. **Offline map at map center** describes the center of the view, so pan along your route to check coverage.
+4. In **Offline maps**, use **View** to zoom to a saved package or **Delete** to free space. For coverage beyond the bundled maps, use **Import raster ZIP**. Use a licensed Web Mercator XYZ archive with top-origin **z/x/y** PNG, JPEG, or WebP tiles and enter its required attribution. Packages may have gaps inside their outlines.
+
+The app and guide are cached separately from the maps. Your own GPS can work in airplane mode. It may take longer to get a fix without network assistance. Sentinel-2 satellite imagery has 10 m source pixels. Increasing detail preserves more of the source, and zooming in cannot reveal features smaller than the source imagery.
+
+## Share projects and back them up
+
+- Use **☰ → Sharing and backups → Share project** to open the phone’s share sheet. You can also use **Download project** and share it from Files or Downloads. Recipients use **☰ → Projects → Import project**.
+- The FireLine project file preserves area types, markers, GPS track samples, and track visibility. Use **Export KML** or **Export GeoJSON** for GIS. Copies on different phones are independent. Share the updated file when another crew member needs your edits.
+- Use **Back up all** and save the file somewhere you can recover it. **Restore backup** replaces the current project list after confirmation. Offline maps are managed separately and must be saved or imported again on a new phone.
 
 ## See crew locations while online
 
-1. Open **☰ → Crew locations → Create room**, then use **Invite crew → Copy invite**. Send the private link only to your crew. Anyone holding it can join the room and view shared positions.
-2. Other crew members open the link and tap **Join room**. To view the room from the installed app alongside your saved project, copy the invite link and paste it under **☰ → Crew locations**.
-3. To share your own position, enter a display name, choose a map icon, tap **Start sharing**, and allow precise location. Other crew members appear as purple icons. A gray dot shows a last-known position. Positions disappear after about 75 seconds without a fresh update.
-4. Keep FireLine open and connected. Tap **Stop sharing** or **Leave room** when finished. Invite links work without a FireLine account. Create a fresh room to use a new link.
+1. Open **☰ → Crew locations → Create room → Invite crew → Copy invite**. Send the link to your crew. Anyone who holds the invite can view the room’s shared positions.
+2. Crew members open the invite and tap **Join room**. To join from the Home Screen app alongside their saved project, they can paste the invite under **☰ → Crew locations** instead.
+3. To share, enter a display name, choose a **circle, triangle, square, or diamond**, then tap **Start sharing** and allow precise location. Joining a room starts in viewing mode. Sharing your own position is a separate choice.
+4. Keep FireLine open and connected. Purple symbols show recent crew positions. Gray symbols show last-known positions, which disappear when they are about 75 seconds old. Tap **Stop sharing** or **Leave room** when finished. Create a fresh room for a new shift or crew.
 
-The relay receives encrypted locations. FireLine does not store your crew location as a track. Use **Record GPS** separately if you need to save your own movements.
+The relay receives encrypted names and locations. Crew sharing does not create a saved GPS track. Use **Record GPS** separately if you want to keep your own route.
 
-## If something goes wrong
+## Troubleshooting
 
-| What you see | What to do |
-| --- | --- |
-| **No map coverage at map center** | Switch to the layer you saved or pan back to the saved area. For areas beyond the Kimberley download, import a licensed Web Mercator XYZ raster ZIP under **Offline maps**. |
-| **GPS accuracy low** or **GPS stale** | Confirm precise-location permission, keep FireLine open, and wait for a fresh fix in an open spot. An offline fix can take longer. |
-| **Boundary edges must not cross** | Undo or move points until the outline follows the perimeter in order. The last point connects back to the first. |
-| Your projects are missing | Open the same FireLine address from the same home-screen app or browser profile used to save them. If local storage was cleared, restore a backup. |
+- **Preview · map center not saved** or **No map coverage at map center.** Select the layer you saved or pan back to the saved area. Save the needed layers before leaving service.
+- **GPS accuracy low** or **GPS stale.** Check precise-location permission, keep FireLine open, and wait for a fresh fix in an open area.
+- **Finish shows an error.** Add at least three points, put them in order, and avoid crossing edges. A completed outline must overlap the yellow work area.
+- **Crew relay disconnected.** Check that both phones have internet, are in the same room, and have FireLine open. To appear on another phone, start sharing and wait for an accurate GPS fix.
+- **An expected project is missing.** Open FireLine from the same Home Screen icon or browser profile where you saved it. Restore a backup if the local data was cleared.
+- **The guide or app looks out of date.** Reopen FireLine online and allow its offline files to update. Check the new controls before leaving coverage.
+
+Open **☰ → Map data credits** for imagery and map-source attribution.
