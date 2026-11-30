@@ -298,7 +298,8 @@ function renderDraft(keepVertices = false) {
   }
   const points = edit.rings[edit.ring];
   banner.innerHTML = '<span>' + (edit.walk ? 'Walking boundary · ' + points.length + ' accurate points'
-    : 'Tap to add points. Drag a point to move it.') + '</span>'
+    : points.length + (points.length === 1 ? ' point' : ' points') + ' · Tap corners in order. Finish closes the outline.') + '</span>'
+    + '<span id="outline-error" class="map-message" role="alert" hidden></span>'
     + button('Finish','finish-outline','primary')
     + (edit.rings.length > 1 ? button('Next ring','next-ring') : '')
     + button('Undo point','undo-point') + button('Cancel','cancel-edit');
@@ -777,10 +778,23 @@ const mutations = {
   'remove-point':key => { edit.rings[edit.ring].splice(Number(key),1); closePanel(); renderDraft(); },
   'next-ring':() => { edit.ring = (edit.ring + 1) % edit.rings.length; renderDraft(); },
   'finish-outline':() => {
-    const estimate = polygonArea(validatePolygon(edit.rings));
+    let polygon;
+    try {
+      if (edit.rings[edit.ring].length < 3) throw Error('Add at least three points before tapping Finish.');
+      polygon = validatePolygon(edit.rings);
+      if (edit.kind === 'completed' && !areaStats(stats.combined,[polygon]).done) {
+        throw Error('Move your outline so it overlaps the yellow work area.');
+      }
+    } catch (error) {
+      const message = $('#outline-error');
+      message.hidden = false;
+      message.textContent = error.message;
+      return;
+    }
+    const estimate = polygonArea(polygon);
     edit.finished = true;
     maybeStopGPS();
-    showPanel(edit.id ? 'Save area changes' : 'Save area','<label>Name<input id="name-field" maxlength="100" value="' + escape(edit.name)
+    showPanel(edit.id ? 'Save area changes' : edit.kind === 'completed' ? 'Save completed area' : 'Save area','<label>Name<input id="name-field" maxlength="100" value="' + escape(edit.name)
       + '"></label><label>Type<select id="area-kind">' + Object.entries(areaKinds).map(([kind,label]) => option(kind,label,edit.kind)).join('')
       + '</select></label>' + hint('Area estimate · ' + areaText(estimate) + ' · '
         + formatNumber.format(acres(estimate)) + ' acres')
