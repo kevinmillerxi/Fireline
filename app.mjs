@@ -873,6 +873,9 @@ async function downloadMap() {
 }
 
 const mutations = {
+  legend:() => showPanel('Map legend','<div class="map-legend-dialog">'
+    + Array.from(document.querySelectorAll('.sidebar .legend > div'),item => item.outerHTML).join('')
+    + '</div>'),
   crew:() => showCrew(),
   'create-crew':() => enterCrew(newInvite()),
   'join-crew':() => enterCrew($('#crew-invite').value),
@@ -1278,7 +1281,7 @@ function exportFull(share) {
   return output(file,fileName()+'.fireline.json','application/json',share);
 }
 
-const whileEditing = new Set(['zoom-in','zoom-out','north','locate','finish-outline','back-to-outline','save-outline','undo-point',
+const whileEditing = new Set(['legend','zoom-in','zoom-out','north','locate','finish-outline','back-to-outline','save-outline','undo-point',
   'cancel-edit','remove-point','next-ring','choose-edit-area','switch-edit-area','confirm-switch-edit','dismiss','name-marker','save-marker','cancel-offline-view','use-offline-view','sidebar']);
 document.addEventListener('click',event => {
   const trigger = event.target.closest('[data-action]');
@@ -1288,7 +1291,7 @@ document.addEventListener('click',event => {
     report(Error('Finish or cancel the current map action first.'));
     return;
   }
-  if (storageFailed && !['guide','dismiss','sharing','export-project','export-kml','export-geojson','share-project','backup'].includes(action)) {
+  if (storageFailed && !['guide','legend','dismiss','sharing','export-project','export-kml','export-geojson','share-project','backup'].includes(action)) {
     report(Error('Local storage is unavailable. Open FireLine outside private browsing or allow site storage.'));
     return;
   }
@@ -1333,7 +1336,7 @@ async function initialize() {
     showCrew(invite);
   }
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js?v=11',{updateViaCache:'none'}).catch(() =>
+    navigator.serviceWorker.register('./sw.js?v=12',{updateViaCache:'none'}).catch(() =>
       notify('Offline startup is unavailable here. Use an HTTPS host.',5500));
   }
 }

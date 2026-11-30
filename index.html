@@ -11,7 +11,7 @@
 <link rel="icon" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="stylesheet" href="./vendor/leaflet.css">
-<link rel="stylesheet" href="./style.css?v=11">
+<link rel="stylesheet" href="./style.css?v=12">
 </head>
 <body>
 <header class="topbar">
@@ -49,6 +49,8 @@
       <div><i class="swatch orange"></i>In progress</div>
       <div><i class="swatch red"></i>Exclusion / hazard</div>
       <div><i class="swatch blue"></i>Your location</div>
+      <div><i class="swatch purple"></i>Live crew location</div>
+      <div><i class="swatch neutral"></i>Last-known crew location</div>
     </section>
     <div class="side-footer">
       <button class="secondary offline-button" data-action="offline"><span data-icon="download"></span><span>Offline maps</span><span data-icon="right"></span></button>
@@ -65,6 +67,7 @@
       <button class="compass" data-action="north" title="North is up" aria-label="North is up"><b>N</b><span></span></button>
       <div class="zoom"><button data-action="zoom-in" data-icon="plus" aria-label="Zoom in"></button><button data-action="zoom-out" data-icon="minus" aria-label="Zoom out"></button></div>
       <button class="square map-locate" data-action="locate" data-icon="locate" title="Locate me" aria-label="Locate me"></button>
+      <button class="map-legend-button" data-action="legend">Legend</button>
     </div>
     <section id="map-work-summary" class="map-work-summary" aria-label="Work area progress" hidden>
       <strong id="map-work-name"></strong>
@@ -91,6 +94,6 @@
 <script src="./vendor/leaflet.js"></script>
 <script src="./vendor/polygon-clipping.js"></script>
 <script src="./vendor/fflate.js"></script>
-<script type="module" src="./app.mjs?v=11"></script>
+<script type="module" src="./app.mjs?v=12"></script>
 </body>
 </html>

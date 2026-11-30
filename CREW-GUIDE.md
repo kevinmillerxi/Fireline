@@ -13,7 +13,8 @@ Use the same Home Screen app for setup and fieldwork. On some phones, a Safari t
 
 ## Read and navigate the map
 
-- **Yellow** outlines the designated work area. **Green** shows completed work. **Orange** marks work in progress. **Red** marks a hazard or exclusion. **Blue** is your GPS position. **Purple** symbols are crew members sharing live locations.
+- Tap **Legend** beside the phone map controls to look up the colors. On a larger screen, the legend is in the project sidebar.
+- **Yellow** outlines the designated work area. **Green** shows completed work. **Orange** marks work in progress. **Red** marks a hazard or exclusion. **Blue** is your GPS position. **Purple** symbols are crew members sharing live locations. **Gray** symbols show their last-known locations.
 - **Work areas → Show on map** centers the outline you choose. For a designated boundary, the card on the map shows the percent complete and the completed and total area.
 - On a phone, tap **Progress** to see total, completed, and remaining area. Tap **Show acres** to switch units and **×** to close the panel. On a larger screen, these controls are in the project sidebar.
 - Pinch to zoom or use **+** and **−**. Drag the map to pan. The compass shows north and the scale bar shows distance. Switch between **Satellite**, **Topographic**, and **Street** using the layer button or **Map layers**.

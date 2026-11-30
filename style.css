@@ -17,3 +17,6 @@
 #panel-body .field-guide p{margin:.55rem 0}
 .field-guide ul,.field-guide ol{padding-left:1.4rem;margin:.5rem 0}
 .field-guide li+li{margin-top:.45rem}
+
+.purple{background:#d093fc}.map-controls .map-legend-button{display:none;font-size:12px;font-weight:720;width:49px}.map-legend-dialog{display:grid;gap:13px}.map-legend-dialog>div{display:flex;align-items:center;gap:10px}
+@media(max-width:680px){.map-controls .map-legend-button{display:grid}}
