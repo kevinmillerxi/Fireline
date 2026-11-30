@@ -290,7 +290,7 @@ function showProjects() {
 }
 function showAreas() {
   showPanel('Work areas',
-    actionsHTML(button('Create new','draw-area','primary','boundary'),button('Walk perimeter','walk-area'),button('Import file','import-areas'))
+    actionsHTML(button('Create new','create-area','primary'),button('Import file','import-areas'))
     + actionsHTML(button('In-progress area','draw-area','secondary','inprogress'),button('Exclusion / hazard','draw-area','secondary','hazard'))
     + (project().areas.length ? project().areas.map(a => entry(a.name,areaKinds[a.kind] + ' · ' + areaText(polygonArea(a.polygon)),
       actionsHTML(button('Show on map','zoom-area','secondary',a.id),button('Edit','edit-area','secondary',a.id),button('Delete','ask-delete-area','danger',a.id)))).join('')
@@ -944,9 +944,12 @@ const mutations = {
     else { await persist(); showProjects(); }
     notify('Project deleted');
   },
+  'create-area':() => showPanel('Create new work area',
+    actionsHTML(button('Plot on map','draw-area','primary','boundary'),button('Walk perimeter','walk-area'))
+    + button('Back to work areas','areas')),
   'draw-area':key => startOutline(key),
   'walk-area':() => showPanel('Walk the perimeter',hint('Start at a known corner and follow the physically marked boundary. Keep the app open and the screen unlocked. FireLine records only fixes within 25 m estimated accuracy.')
-    + actionsHTML(button('Start walking','start-walk','primary'),button('Cancel','dismiss'))),
+    + actionsHTML(button('Start walking','start-walk','primary'),button('Back','create-area'))),
   'start-walk':() => { armSound(); startOutline('boundary',null,true); },
   'complete':() => {
     if (!stats.combined.length) { showAreas(); notify('Add a designated work boundary first.'); }
@@ -1333,7 +1336,7 @@ async function initialize() {
     showCrew(invite);
   }
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js?v=9',{updateViaCache:'none'}).catch(() =>
+    navigator.serviceWorker.register('./sw.js?v=10',{updateViaCache:'none'}).catch(() =>
       notify('Offline startup is unavailable here. Use an HTTPS host.',5500));
   }
 }
