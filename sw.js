@@ -1,6 +1,6 @@
-const cacheName = 'fireline-shell-v6';
+const cacheName = 'fireline-shell-v7';
 const shell = [
-  './','./index.html','./style.css?v=6','./app.mjs?v=6','./geometry.mjs','./sample.mjs','./icons.mjs',
+  './','./index.html','./style.css?v=7','./app.mjs?v=7','./geometry.mjs','./sample.mjs','./icons.mjs',
   './data.mjs','./offline.mjs','./manifest.webmanifest','./icon-192.png','./icon-512.png',
   './vendor/leaflet.js','./vendor/leaflet.css','./vendor/polygon-clipping.js','./vendor/fflate.js'
 ];

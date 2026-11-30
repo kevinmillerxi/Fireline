@@ -234,7 +234,10 @@ function updateProject() {
 function renderShapes() {
   shapes.clearLayers();
   const p = project();
-  for (const geometry of stats.completion) {
+  const completion = edit?.kind === 'completed' && edit.id
+    ? areaStats(stats.combined,p.areas.filter(area => area.kind === 'completed' && area.id !== edit.id).map(area => area.polygon)).completion
+    : stats.completion;
+  for (const geometry of completion) {
     L.polygon(geometry.map(ring => ring.map(pointOf)),{
       interactive:false,color:colors.completed,weight:2,fillOpacity:.35,fillColor:'#369948'
     }).addTo(shapes);
@@ -327,10 +330,12 @@ function renderDraft(keepVertices = false) {
   }
   const points = edit.rings[edit.ring];
   banner.innerHTML = '<span>' + (edit.walk ? 'Walking boundary · ' + points.length + ' accurate points'
-    : points.length + (points.length === 1 ? ' point' : ' points') + ' · Tap corners in order. Finish closes the outline.') + '</span>'
+    : edit.id ? '<strong>Editing ' + escape(edit.name) + '</strong><br>Drag the ' + ({boundary:'yellow',completed:'green',inprogress:'orange',hazard:'red'}[edit.kind]) + ' dots to adjust this outline.'
+      : points.length + (points.length === 1 ? ' point' : ' points') + ' · Tap corners in order. Finish closes the outline.') + '</span>'
     + '<span id="outline-error" class="map-message" role="alert" hidden></span>'
     + button('Finish','finish-outline','primary')
     + (edit.rings.length > 1 ? button('Next ring','next-ring') : '')
+    + (edit.id && project().areas.length > 1 ? button('Switch area','choose-edit-area') : '')
     + button('Undo point','undo-point') + button('Cancel','cancel-edit');
   const rings = edit.rings.map(ring => ring.map(pointOf));
   const style = {interactive:false,color:colors[edit.kind],weight:3,fillOpacity:.18,dashArray:'5 4'};
@@ -338,7 +343,7 @@ function renderDraft(keepVertices = false) {
   if (!keepVertices) for (const [index,point] of points.entries()) {
     const vertex = L.marker(pointOf(point),{
       draggable:!edit.walk,alt:'Vertex ' + (index + 1),
-      icon:L.divIcon({className:'vertex',iconSize:[20,20],iconAnchor:[10,10]})
+      icon:L.divIcon({className:'vertex vertex-' + edit.kind,iconSize:[20,20],iconAnchor:[10,10]})
     });
     vertex.on('drag',event => {
       const moved = event.target.getLatLng();
@@ -789,11 +794,24 @@ const mutations = {
     if (!stats.combined.length) { showAreas(); notify('Add a designated work boundary first.'); }
     else startOutline('completed');
   },
-  'edit-area':key => {
-    const area = project().areas.find(a => a.id === key);
-    map.fitBounds(area.polygon[0].map(pointOf),{padding:[60,90],maxZoom:18});
-    startOutline(area.kind,area);
+  'edit-area':editSavedArea,
+  'choose-edit-area':() => {
+    const otherAreas = project().areas.filter(area => area.id !== edit.id);
+    showPanel('Switch area',hint('Choose the outline you want to edit.')
+      + otherAreas.map(area => entry(area.name,areaKinds[area.kind],
+        button('Edit ' + area.name,'switch-edit-area','secondary',area.id))).join(''));
   },
+  'switch-edit-area':key => {
+    const saved = project().areas.find(area => area.id === edit.id);
+    const original = saved.polygon.map(ring => ring.slice(0,-1));
+    if (JSON.stringify(edit.rings) !== JSON.stringify(original)) {
+      confirmPanel('Switch areas and discard the unsaved changes to ' + edit.name + '?',
+        'confirm-switch-edit',key,'Discard and switch');
+      return;
+    }
+    switchEditedArea(key);
+  },
+  'confirm-switch-edit':switchEditedArea,
   'zoom-area':key => {
     const area = project().areas.find(a => a.id === key);
     selectedBoundary = area.kind === 'boundary' ? area.id : undefined;
@@ -1016,6 +1034,22 @@ const mutations = {
     + actionsHTML(button('Close','dismiss')))
 };
 
+function editSavedArea(key) {
+  const area = project().areas.find(item => item.id === key);
+  startOutline(area.kind,area);
+  const {height} = $('#map-banner').getBoundingClientRect();
+  const {y} = map.getSize();
+  map.fitBounds(area.polygon[0].map(pointOf),{
+    paddingTopLeft:[25,Math.min(y * .47,height + 85)],
+    paddingBottomRight:[35,Math.min(y * .24,125)],
+    maxZoom:18,animate:false
+  });
+}
+function switchEditedArea(key) {
+  cancelEdit();
+  editSavedArea(key);
+}
+
 async function saveOutline(name,kind,polygon) {
   const active = project();
   const previous = active.areas;
@@ -1087,7 +1121,7 @@ function exportFull(share) {
 }
 
 const whileEditing = new Set(['zoom-in','zoom-out','north','locate','finish-outline','back-to-outline','save-outline','undo-point',
-  'cancel-edit','remove-point','next-ring','dismiss','name-marker','save-marker','cancel-offline-view','use-offline-view','sidebar']);
+  'cancel-edit','remove-point','next-ring','choose-edit-area','switch-edit-area','confirm-switch-edit','dismiss','name-marker','save-marker','cancel-offline-view','use-offline-view','sidebar']);
 document.addEventListener('click',event => {
   const trigger = event.target.closest('[data-action]');
   if (!trigger || !initialized || trigger.disabled || edit?.saving) return;
@@ -1136,7 +1170,7 @@ async function initialize() {
   updateProject();
   initialized = true;
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js?v=6',{updateViaCache:'none'}).catch(() =>
+    navigator.serviceWorker.register('./sw.js?v=7',{updateViaCache:'none'}).catch(() =>
       notify('Offline startup is unavailable here. Use an HTTPS host.',5500));
   }
 }
