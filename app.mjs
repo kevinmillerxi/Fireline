@@ -830,6 +830,7 @@ const mutations = {
     await persist();
     closePanel();
     requestGPS();
+    if (accurate() && !gpsError) collectFix();
     renderTrackDraft();
     notify('Recording GPS · keep FireLine in the foreground',4800);
   },

@@ -1,4 +1,4 @@
-const cacheName = 'fireline-shell-v1';
+const cacheName = 'fireline-shell-v2';
 const shell = [
   './','./index.html','./style.css','./app.mjs','./geometry.mjs','./sample.mjs','./icons.mjs',
   './data.mjs','./offline.mjs','./manifest.webmanifest','./icon-192.png','./icon-512.png',
