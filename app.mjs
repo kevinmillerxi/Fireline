@@ -46,6 +46,7 @@ let state = defaultState();
 let savedMaps = [];
 let stats = {combined:[]};
 let edit = null;
+let selectedBoundary;
 let previewReady = false;
 let layerToken = 0;
 let lastAttribution = '';
@@ -176,18 +177,39 @@ function updateCoverage() {
   connection.querySelector('span').textContent = online ? 'Online' : 'Offline';
 }
 
+function fitWorkBounds(coords) {
+  const {x,y} = map.getSize();
+  const mobile = window.matchMedia('(max-width: 680px)').matches;
+  map.fitBounds(coords,{
+    paddingTopLeft:[24,Math.min(y * .29,mobile ? 146 : 120)],
+    paddingBottomRight:[Math.min(x * .18,70),Math.min(y * .28,145)],
+    maxZoom:17,
+    animate:false
+  });
+}
+
 function fitProject() {
   const p = project();
-  if (p.sample && p.id === 'bootleg-demo' && p.areas.some(area => area.id === 'demo-work')) {
-    map.setView([49.6556,-116.148],map.getSize().x < 550 ? 14.4 : 15.05);
-    return;
-  }
-  const coords = [
+  const boundaries = p.areas.filter(area => area.kind === 'boundary');
+  const coords = boundaries.length ? boundaries.flatMap(area => area.polygon[0].map(pointOf)) : [
     ...p.areas.flatMap(a => a.polygon[0].map(pointOf)),...p.markers.map(m => pointOf(m.point)),
     ...p.tracks.filter(t => t.visible).flatMap(t => t.segments.flatMap(s => s.map(pointOf)))
   ];
-  if (coords.length) map.fitBounds(coords,{paddingTopLeft:[40,95],paddingBottomRight:[40,115],maxZoom:16});
+  if (coords.length) fitWorkBounds(coords);
   else map.setView([49.687,-116.018],13.25);
+}
+
+function updateMapSummary() {
+  const p = project();
+  const boundary = p.areas.find(area => area.kind === 'boundary' && area.id === selectedBoundary);
+  const summary = $('#map-work-summary');
+  summary.hidden = !stats.total || Boolean(edit || activeMarkerDraft || offlineSelection);
+  if (summary.hidden) return;
+  const progress = boundary ? areaStats([boundary.polygon],stats.completion) : stats;
+  const format = value => state.units === 'acres' ? formatNumber.format(acres(value)) + ' ac' : areaText(value);
+  $('#map-work-name').textContent = boundary?.name ?? p.name;
+  $('#map-work-progress').textContent = Math.round(progress.percent) + '% complete · '
+    + format(progress.done) + ' of ' + format(progress.total);
 }
 
 function updateProject() {
@@ -203,6 +225,7 @@ function updateProject() {
     target.textContent = state.units === 'acres' ? formatNumber.format(acres(value)) + ' ac' : areaText(value);
     target.title = state.units === 'acres' ? areaText(value) : formatNumber.format(acres(value)) + ' acres';
   }
+  updateMapSummary();
   $('#units-toggle').textContent = state.units === 'acres' ? 'Show hectares' : 'Show acres';
   renderShapes();
   renderTrackDraft();
@@ -218,7 +241,8 @@ function renderShapes() {
   }
   for (const area of [...p.areas].sort((a,b) => Number(a.kind === 'boundary') - Number(b.kind === 'boundary'))) {
     if (area.kind === 'completed' || edit?.id === area.id) continue;
-    const style = {color:colors[area.kind],weight:area.kind === 'boundary' ? 3 : 2,
+    const style = {color:colors[area.kind],weight:area.kind === 'boundary' ? (area.id === selectedBoundary ? 5 : 4) : 2,
+      className:area.kind === 'boundary' ? 'work-outline' : undefined,
       dashArray:area.kind === 'inprogress' ? '7 5' : undefined,
       fillOpacity:area.kind === 'boundary' ? .065 : .27,interactive:false};
     const outline = L.polygon(area.polygon.map(ring => ring.map(pointOf)),style).addTo(shapes);
@@ -252,7 +276,7 @@ function showAreas() {
     actionsHTML(button('Draw boundary','draw-area','primary','boundary'),button('Walk perimeter','walk-area'),button('Import file','import-areas'))
     + actionsHTML(button('In-progress area','draw-area','secondary','inprogress'),button('Exclusion / hazard','draw-area','secondary','hazard'))
     + (project().areas.length ? project().areas.map(a => entry(a.name,areaKinds[a.kind] + ' · ' + areaText(polygonArea(a.polygon)),
-      actionsHTML(button('Zoom','zoom-area','secondary',a.id),button('Edit','edit-area','secondary',a.id),button('Delete','ask-delete-area','danger',a.id)))).join('')
+      actionsHTML(button('Show on map','zoom-area','secondary',a.id),button('Edit','edit-area','secondary',a.id),button('Delete','ask-delete-area','danger',a.id)))).join('')
       : hint('Draw, walk, or import a designated work boundary to start.')));
 }
 function namePanel(title,submit,value='',key='') {
@@ -277,6 +301,7 @@ function startOutline(kind,item,walk=false) {
 
 function renderDraft(keepVertices = false) {
   const banner = $('#map-banner');
+  updateMapSummary();
   if (!edit && !activeMarkerDraft && !offlineSelection) {
     drafts.clearLayers();
     banner.hidden = true;
@@ -745,7 +770,6 @@ const mutations = {
     const sample = validateProject(sampleProject);
     state.projects.push(sample);
     await activate(sample.id);
-    map.setView([49.6556,-116.148],map.getSize().x < 550 ? 14.4 : 15);
     notify('Sample project added');
   },
   'ask-delete-project':key => confirmPanel('Permanently delete this project and its areas, markers, and tracks?','delete-project',key),
@@ -772,8 +796,11 @@ const mutations = {
   },
   'zoom-area':key => {
     const area = project().areas.find(a => a.id === key);
+    selectedBoundary = area.kind === 'boundary' ? area.id : undefined;
     closePanel();
-    map.fitBounds(area.polygon[0].map(pointOf),{padding:[55,75],maxZoom:18});
+    updateMapSummary();
+    renderShapes();
+    fitWorkBounds(area.polygon[0].map(pointOf));
   },
   'ask-delete-area':key => confirmPanel('Permanently delete this outline?','delete-area',key),
   'delete-area':key => deleteItem('areas',key,showAreas),
@@ -1020,6 +1047,7 @@ async function activate(key) {
   requireNoDraft();
   if (!state.projects.some(p => p.id === key)) return;
   state.active = key;
+  selectedBoundary = undefined;
   await persist();
   closePanel();
   lastWarning = '';
