@@ -1136,7 +1136,7 @@ async function initialize() {
   updateProject();
   initialized = true;
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js').catch(() =>
+    navigator.serviceWorker.register('./sw.js?v=6',{updateViaCache:'none'}).catch(() =>
       notify('Offline startup is unavailable here. Use an HTTPS host.',5500));
   }
 }
