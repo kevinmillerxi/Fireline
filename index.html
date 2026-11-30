@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#131814">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="description" content="Offline mapping for forest mitigation crews around Kimberley, British Columbia.">
+<title>FireLine — Field Mapping</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="stylesheet" href="./vendor/leaflet.css">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="brand-icon" data-icon="flame"></span><div><strong>FireLine</strong><span>FIELD MAPPING</span></div></div>
+  <div class="header-location"><span data-icon="pin"></span> Kimberley, British Columbia</div>
+  <div class="header-actions">
+    <button class="connection" id="connection" data-action="offline"><i></i><span>Online</span></button>
+    <button class="square" data-action="menu" aria-label="More options" title="More options" data-icon="menu"></button>
+  </div>
+</header>
+<main class="workspace">
+  <aside class="sidebar" id="sidebar" aria-label="Project information">
+    <section class="side-top">
+      <div class="eyebrow"><span data-icon="folder"></span> ACTIVE PROJECT</div>
+      <button class="project-select" data-action="projects"><span id="project-name">Bootleg Mountain</span><span data-icon="chevron"></span></button>
+      <p class="project-sub" id="project-sub">Kimberley, BC · Sample project</p>
+    </section>
+    <section class="progress-section" id="progress">
+      <button class="section-title" data-action="progress" aria-expanded="true"><span>Work progress</span><span class="collapse" data-icon="chevron"></span></button>
+      <div id="statistics">
+        <div class="progress-head"><strong id="percent">0<span>%</span></strong><div><span class="green-dot"></span> Completed</div></div>
+        <progress id="progress-bar" max="100" value="0" aria-label="Project completion"></progress>
+        <dl class="metrics">
+          <div><dt><i class="swatch yellow"></i>Total work area</dt><dd id="area-total">—</dd></div>
+          <div><dt><i class="swatch green"></i>Completed</dt><dd id="area-completed">—</dd></div>
+          <div><dt><i class="swatch neutral"></i>Remaining</dt><dd id="area-remaining">—</dd></div>
+        </dl>
+        <button class="text-button" id="units-toggle" data-action="toggle-units">Show acres</button>
+      </div>
+    </section>
+    <section class="legend">
+      <h2>Map legend</h2>
+      <div><i class="swatch yellow"></i>Work boundary</div>
+      <div><i class="swatch green"></i>Completed work</div>
+      <div><i class="swatch orange"></i>In progress</div>
+      <div><i class="swatch red"></i>Exclusion / hazard</div>
+      <div><i class="swatch blue"></i>Your location</div>
+    </section>
+    <div class="side-footer">
+      <button class="secondary offline-button" data-action="offline"><span data-icon="download"></span><span>Offline maps</span><span data-icon="right"></span></button>
+      <p><span data-icon="shield"></span> Data stays on this device</p>
+    </div>
+  </aside>
+  <section class="map-wrap" aria-label="Field map">
+    <div id="map"></div>
+    <div class="map-top">
+      <button class="map-chip" data-action="layers"><span data-icon="layers"></span><span id="layer-label">Satellite</span><span data-icon="chevron"></span></button>
+      <button class="map-chip mobile-only" data-action="sidebar"><span data-icon="chart"></span> Progress</button>
+    </div>
+    <div class="map-controls">
+      <button class="compass" data-action="north" title="North is up" aria-label="North is up"><b>N</b><span></span></button>
+      <div class="zoom"><button data-action="zoom-in" data-icon="plus" aria-label="Zoom in"></button><button data-action="zoom-out" data-icon="minus" aria-label="Zoom out"></button></div>
+      <button class="square map-locate" data-action="locate" data-icon="locate" title="Locate me" aria-label="Locate me"></button>
+    </div>
+    <div id="map-banner" class="map-banner" hidden></div>
+    <div class="map-readout"><div class="gps-row"><span id="gps-led" class="gps-led"></span><strong id="gps-state">GPS inactive</strong><span id="gps-detail">Tap Locate me</span></div><div class="coordinates" id="coords">—</div><div id="coverage"></div></div>
+    <nav class="toolbar" aria-label="Map tools">
+      <button data-action="areas"><span data-icon="boundary"></span><span>Work areas</span></button>
+      <button data-action="locate"><span data-icon="locate"></span><span>Locate me</span></button>
+      <button data-action="record"><span data-icon="record"></span><span>Record GPS</span></button>
+      <button class="primary-tool" data-action="complete"><span data-icon="check"></span><span>Mark completed</span></button>
+      <button data-action="layers"><span data-icon="layers"></span><span>Map layers</span></button>
+    </nav>
+    <div id="toast" role="status" hidden></div>
+  </section>
+</main>
+<dialog id="panel" aria-labelledby="panel-title">
+  <form method="dialog" class="panel-head"><h2 id="panel-title"></h2><button class="square" aria-label="Close" value="close" data-icon="close"></button></form>
+  <div id="panel-body"></div>
+</dialog>
+<input type="file" id="file-input" hidden>
+<noscript>FireLine requires JavaScript for local mapping and storage.</noscript>
+<script src="./vendor/leaflet.js"></script>
+<script src="./vendor/polygon-clipping.js"></script>
+<script src="./vendor/fflate.js"></script>
+<script type="module" src="./app.mjs"></script>
+</body>
+</html>
