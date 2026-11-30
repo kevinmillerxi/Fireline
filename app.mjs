@@ -252,7 +252,9 @@ function renderShapes() {
     if (area.kind === 'boundary') {
       const point = p.sample && area.id === 'demo-work' ? [49.66135,-116.1491] : outline.getBounds().getNorthWest();
       const html = '<div class="map-label sample-label">' + escape(area.name) + '</div>';
-      L.marker(point,{interactive:false,keyboard:false,icon:L.divIcon({html,className:'',iconSize:[null,27],iconAnchor:[0,24]})}).addTo(shapes);
+      L.marker(point,{alt:'Edit ' + area.name,icon:L.divIcon({html,className:'',iconSize:[null,27],iconAnchor:[0,24]})})
+        .on('click',() => { if (!edit && !activeMarkerDraft && !offlineSelection && !siteDialog.open) promptAreaEdit(area); })
+        .addTo(shapes);
     }
   }
   for (const item of p.markers) {
@@ -365,6 +367,10 @@ function cancelEdit() {
   renderShapes();
   maybeStopGPS();
 }
+function promptAreaEdit(area) {
+  showPanel('Edit ' + area.name + '?',hint(areaKinds[area.kind])
+    + actionsHTML(button('Edit area','edit-area','primary',area.id),button('Cancel','dismiss')));
+}
 map.on('click',event => {
   const point = [event.latlng.lng,event.latlng.lat];
   if (activeMarkerDraft) {
@@ -377,6 +383,17 @@ map.on('click',event => {
     renderDraft();
   } else {
     $('#sidebar').classList.remove('open');
+    if (offlineSelection || siteDialog.open) return;
+    const hits = project().areas.filter(area => boundaryStatus(point,[area.polygon]).inside
+      && (area.kind !== 'completed' || boundaryStatus(point,stats.combined).inside));
+    const colored = hits.filter(area => area.kind !== 'boundary');
+    const choices = colored.length ? colored : hits;
+    if (choices.length === 1) {
+      promptAreaEdit(choices[0]);
+    } else if (choices.length) {
+      showPanel('Choose an area to edit',choices.map(area => entry(area.name,areaKinds[area.kind],
+        button('Edit ' + area.name,'edit-area','secondary',area.id))).join(''));
+    }
   }
 });
 map.on('moveend zoomend',updateCoverage);
@@ -1170,7 +1187,7 @@ async function initialize() {
   updateProject();
   initialized = true;
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js?v=7',{updateViaCache:'none'}).catch(() =>
+    navigator.serviceWorker.register('./sw.js?v=8',{updateViaCache:'none'}).catch(() =>
       notify('Offline startup is unavailable here. Use an HTTPS host.',5500));
   }
 }
