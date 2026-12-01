@@ -4,7 +4,7 @@ import {endpoint,publishableKey} from './crew-config.mjs';
 import {areaStats, boundaryStatus, hectares, acres, polygonArea, validatePolygon, samePoint} from './geometry.mjs';
 import {sampleProject} from './sample.mjs';
 import {icon} from './icons.mjs';
-import {areaKinds,markerKinds,id,newProject,validateProject,asGeoJSON,fromGeoJSON,asKML,fromKML,loadState,saveState,loadMaps,putMap,removeMap} from './data.mjs';
+import {areaKinds,markerKinds,id,newProject,validateProject,asGeoJSON,fromGeoJSON,asKML,fromKML,loadState,saveState,loadMaps,putMap,removeMap,loadCrewInvite,saveCrewInvite,removeCrewInvite} from './data.mjs?v=13';
 import {region,layers,detailLevels,corners,mapBounds,megabytes,cropDimensions,createCrop,importTiles,covers,imageOrTiles} from './offline.mjs';
 
 const $ = selector => document.querySelector(selector);
@@ -75,6 +75,7 @@ let crewSession;
 let crewTimer;
 let crewRequest;
 let crewStopping = false;
+let crewJoining = false;
 let crewPositions = [];
 let sharedName = '';
 let crewIcon = 'circle';
@@ -619,10 +620,11 @@ function showMenu() {
     + actionsHTML(button('Field guide','guide'),button('Map data credits','credits'),button(manuallyWatching ? 'Turn GPS off' : 'Turn GPS on',manuallyWatching ? 'gps-off' : 'locate')));
 }
 function showCrew(invite = '') {
-  if (!crewSession) {
-    showPanel('Crew locations',hint('Join to view crew positions. Your phone shares its own location only after you tap Start sharing.')
+  if (!crewSession || (invite && invite !== crewSession.code)) {
+    showPanel('Crew locations',hint(crewSession ? 'Joining this invite switches rooms and stops sharing in your current room.'
+      : 'Join to view crew positions. Your phone shares its own location only after you tap Start sharing.')
       + '<label>Invite link or code<input id="crew-invite" autocomplete="off" spellcheck="false" value="' + escape(invite) + '"></label>'
-      + actionsHTML(button('Join room','join-crew','primary'),button('Create room','create-crew')));
+      + actionsHTML(button('Join room','join-crew','primary'),crewSession ? button('Cancel','crew') : button('Create room','create-crew')));
     return;
   }
   showPanel('Crew locations',hint(sharedName ? 'Sharing as ' + sharedName + '. Keep FireLine open for updates.'
@@ -636,14 +638,28 @@ function showCrew(invite = '') {
     + hint('Use a new room for a new crew or shift. Positions expire when phones stop sending updates.'));
 }
 
-async function enterCrew(code) {
-  if (crewSession) return;
-  if (!navigator.onLine) throw Error('Connect to the internet to join a crew room.');
-  crewSession = await openCrew(code);
+function startViewingCrew(session) {
+  crewSession = session;
+  crewOnline = true;
+  crewPositions = [];
   clearInterval(crewTimer);
   crewTimer = setInterval(pulseCrew,10000);
-  showCrew();
   pulseCrew();
+}
+
+async function enterCrew(code) {
+  if (crewJoining || crewStopping) return;
+  if (!navigator.onLine) throw Error('Connect to the internet to join a crew room.');
+  crewJoining = true;
+  try {
+    const session = await openCrew(code);
+    await saveCrewInvite({code:session.code,writer:session.writer});
+    if (crewSession) await stopCrew(false,false);
+    startViewingCrew(session);
+    showCrew();
+  } finally {
+    crewJoining = false;
+  }
 }
 
 function drawCrew() {
@@ -691,28 +707,36 @@ function pulseCrew() {
   })().catch(() => { crewOnline = false; }).finally(() => { crewRequest = undefined; drawCrew(); });
 }
 
-async function stopCrew(leave = false) {
+async function stopCrew(leave = false,show = true) {
   const session = crewSession;
   const wasSharing = Boolean(sharedName);
   if (crewStopping) return;
-  crewStopping = wasSharing;
+  crewStopping = wasSharing || leave;
   sharedName = '';
   if (leave) {
+    try {
+      await removeCrewInvite();
+    } catch {
+      crewStopping = false;
+      maybeStopGPS();
+      drawCrew();
+      throw Error('Could not forget the room on this device. Try Leave room again.');
+    }
     crewSession = undefined;
     crewPositions = [];
     clearInterval(crewTimer);
   }
   maybeStopGPS();
   drawCrew();
-  showCrew();
-  if (wasSharing) {
+  if (show) showCrew();
+  if (wasSharing || leave) {
     await crewRequest;
     if (navigator.onLine) {
       try { await exchangeCrew(session,{remove:true}); }
       catch { notify('Sharing stopped. Your last position will expire shortly.'); }
     }
-    crewStopping = false;
   }
+  crewStopping = false;
 }
 
 function showCrewInvite() {
@@ -1329,6 +1353,16 @@ async function initialize() {
   fitProject();
   applyLayer();
   updateProject();
+  try {
+    const savedInvite = await loadCrewInvite();
+    if (savedInvite) {
+      const session = await openCrew(savedInvite.code);
+      if (/^[a-f0-9]{64}$/.test(savedInvite.writer)) session.writer = savedInvite.writer;
+      startViewingCrew(session);
+    }
+  } catch {
+    notify('Could not reopen the saved crew room. Paste your invite under Crew locations.',6000);
+  }
   initialized = true;
   if (location.hash.startsWith('#crew=')) {
     const invite = location.hash.slice(6);
@@ -1336,7 +1370,7 @@ async function initialize() {
     showCrew(invite);
   }
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js?v=12',{updateViaCache:'none'}).catch(() =>
+    navigator.serviceWorker.register('./sw.js?v=13',{updateViaCache:'none'}).catch(() =>
       notify('Offline startup is unavailable here. Use an HTTPS host.',5500));
   }
 }

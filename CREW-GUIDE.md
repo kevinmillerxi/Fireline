@@ -68,8 +68,8 @@ The app and guide are cached separately from the maps. Your own GPS can work in 
 
 1. Open **☰ → Crew locations → Create room → Invite crew → Copy invite**. Send the link to your crew. Anyone who holds the invite can view the room’s shared positions.
 2. Crew members open the invite and tap **Join room**. To join from the Home Screen app alongside their saved project, they can paste the invite under **☰ → Crew locations** instead.
-3. To share, enter a display name, choose a **circle, triangle, square, or diamond**, then tap **Start sharing** and allow precise location. Joining a room starts in viewing mode. Sharing your own position is a separate choice.
-4. Keep FireLine open and connected. Purple symbols show recent crew positions. Gray symbols show last-known positions, which disappear when they are about 75 seconds old. Tap **Stop sharing** or **Leave room** when finished. Create a fresh room for a new shift or crew.
+3. To share, enter a display name, choose a **circle, triangle, square, or diamond**, then tap **Start sharing** and allow precise location. Joining a room starts in viewing mode. Sharing your own position is a separate choice. FireLine remembers the room on this device and reopens in viewing mode. Tap **Start sharing** again if you want to send your location after reopening.
+4. Keep FireLine open and connected. Purple symbols show recent crew positions. Gray symbols show last-known positions, which disappear when they are about 75 seconds old. Tap **Stop sharing** to keep viewing, or **Leave room** to forget its invite on this device. Create a fresh room for a new shift or crew.
 
 The relay receives encrypted names and locations. Crew sharing does not create a saved GPS track. Use **Record GPS** separately if you want to keep your own route.
 

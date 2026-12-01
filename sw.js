@@ -1,7 +1,7 @@
-const cacheName = 'fireline-shell-v12';
+const cacheName = 'fireline-shell-v13';
 const shell = [
-  './','./index.html','./style.css?v=12','./app.mjs?v=12','./field-guide.mjs','./geometry.mjs','./sample.mjs','./icons.mjs',
-  './crew.mjs','./crew-config.mjs','./data.mjs','./offline.mjs','./manifest.webmanifest','./icon-192.png','./icon-512.png',
+  './','./index.html','./style.css?v=13','./app.mjs?v=13','./field-guide.mjs','./geometry.mjs','./sample.mjs','./icons.mjs',
+  './crew.mjs','./crew-config.mjs','./data.mjs','./data.mjs?v=13','./offline.mjs','./manifest.webmanifest','./icon-192.png','./icon-512.png',
   './vendor/leaflet.js','./vendor/leaflet.css','./vendor/polygon-clipping.js','./vendor/fflate.js'
 ];
 const shellURLs = new Set(shell.map(path => new URL(path,self.registration.scope).href));

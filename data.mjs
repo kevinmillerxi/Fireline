@@ -177,3 +177,8 @@ export const saveState = state => database('state','readwrite',store => store.pu
 export const loadMaps = () => database('maps','readonly',store => store.getAll());
 export const putMap = entry => database('maps','readwrite',store => store.put(entry));
 export const removeMap = key => database('maps','readwrite',store => store.delete(key));
+
+// Keep the invitation local and outside project backups. Sharing consent is session-only.
+export const loadCrewInvite = () => database('state','readonly',store => store.get('crew-invite'));
+export const saveCrewInvite = invite => database('state','readwrite',store => store.put(invite,'crew-invite'));
+export const removeCrewInvite = () => database('state','readwrite',store => store.delete('crew-invite'));
