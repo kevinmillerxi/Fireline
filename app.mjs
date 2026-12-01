@@ -78,6 +78,9 @@ let crewStopping = false;
 let crewJoining = false;
 let crewPositions = [];
 let sharedName = '';
+let crewShareUntil = 0;
+let crewShareTimer;
+const crewShiftHours = [1,4,8,10,12];
 let crewIcon = 'circle';
 let crewOnline = true;
 const exchangeCrew = crewRelay(endpoint,publishableKey);
@@ -627,15 +630,19 @@ function showCrew(invite = '') {
       + actionsHTML(button('Join room','join-crew','primary'),crewSession ? button('Cancel','crew') : button('Create room','create-crew')));
     return;
   }
-  showPanel('Crew locations',hint(sharedName ? 'Sharing as ' + sharedName + '. Keep FireLine open for updates.'
+  showPanel('Crew locations',hint(sharedName ? 'Sharing as ' + sharedName + ' until ' + new Date(crewShareUntil).toLocaleTimeString([],{
+    hour:'numeric',minute:'2-digit'
+  }) + '. Keep FireLine open for updates.'
     : 'Viewing only. You can share your location with people who have this room’s invite link.')
     + (sharedName ? button('Stop sharing','stop-crew','danger')
       : '<label>Display name<input id="crew-name" maxlength="24" autocomplete="off"></label>'
         + '<label>Map icon<select id="crew-icon">' + Object.entries(crewIcons).map(([key,symbol]) =>
           option(key,symbol + ' ' + key[0].toUpperCase() + key.slice(1),crewIcon)).join('') + '</select></label>'
+        + '<label>Stop sharing after<select id="crew-shift">' + crewShiftHours.map(hours =>
+          option(String(hours),hours + (hours === 1 ? ' hour' : ' hours'),'8')).join('') + '</select></label>'
         + button('Start sharing','share-crew','primary'))
     + actionsHTML(button('Invite crew','invite-crew'),button('Leave room','leave-crew'))
-    + hint('Use a new room for a new crew or shift. Positions expire when phones stop sending updates.'));
+    + hint('You’re in this room. Keep using the same invite. Location markers disappear when phones stop sending updates.'));
 }
 
 function startViewingCrew(session) {
@@ -684,7 +691,16 @@ function drawCrew() {
   }
 }
 
+function expireCrewShare() {
+  if (!sharedName || Date.now() < crewShareUntil) return false;
+  const viewingCrewPanel = siteDialog.open && Boolean($('#panel-body [data-action="stop-crew"]'));
+  stopCrew(false,viewingCrewPanel).catch(report);
+  notify('Shift sharing ended. You can reuse the same invite.');
+  return true;
+}
+
 function pulseCrew() {
+  if (expireCrewShare()) return;
   drawCrew();
   const session = crewSession;
   if (!session || crewRequest || crewStopping || !navigator.onLine || document.hidden) return;
@@ -697,7 +713,7 @@ function pulseCrew() {
       if (result) fix = {lat:result.coords.latitude,lng:result.coords.longitude,
         accuracy:result.coords.accuracy,timestamp:result.timestamp};
     }
-    if (crewSession !== session || document.hidden || crewStopping) return;
+    if (crewSession !== session || document.hidden || crewStopping || expireCrewShare()) return;
     const position = sharedName && fix && fix.accuracy <= 100 && Date.now() - fix.timestamp < 15000
       ? {name:sharedName,icon:crewIcon,lat:fix.lat,lng:fix.lng,accuracy:fix.accuracy,fixAge:(Date.now()-fix.timestamp)/1000} : null;
     const positions = await exchangeCrew(session,{position});
@@ -713,6 +729,8 @@ async function stopCrew(leave = false,show = true) {
   if (crewStopping) return;
   crewStopping = wasSharing || leave;
   sharedName = '';
+  crewShareUntil = 0;
+  clearTimeout(crewShareTimer);
   if (leave) {
     try {
       await removeCrewInvite();
@@ -914,7 +932,12 @@ const mutations = {
     if (crewStopping) throw Error('Wait a moment for the previous sharing session to stop.');
     const name = $('#crew-name').value.trim();
     if (!name) throw Error('Enter your display name first.');
+    const shiftHours = Number($('#crew-shift').value);
+    if (!crewShiftHours.includes(shiftHours)) throw Error('Choose how long to share your location.');
     sharedName = name.slice(0,24);
+    const duration = shiftHours * 3600000;
+    crewShareUntil = Date.now() + duration;
+    crewShareTimer = setTimeout(expireCrewShare,duration);
     crewIcon = $('#crew-icon').value;
     requestGPS();
     closePanel();
@@ -1370,7 +1393,7 @@ async function initialize() {
     showCrew(invite);
   }
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js?v=13',{updateViaCache:'none'}).catch(() =>
+    navigator.serviceWorker.register('./sw.js?v=14',{updateViaCache:'none'}).catch(() =>
       notify('Offline startup is unavailable here. Use an HTTPS host.',5500));
   }
 }
